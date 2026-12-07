@@ -79,36 +79,6 @@ npm run dev
 
 管理员账号：注册后在数据库中手动将 `user_type` 改为 `2`。
 
-### 6. 上线部署
-
-```bash
-# 前端构建
-cd 心理健康助手--前端/ai-vue
-npm run build
-
-# 后端打包
-.\mvnw.cmd package
-```
-
-Nginx 配置示例：
-
-```nginx
-server {
-    listen 80;
-    root /path/to/dist;
-    index index.html;
-
-    location /api/ {
-        proxy_pass http://localhost:8080/api/;
-        proxy_buffering off;
-        proxy_read_timeout 180s;
-    }
-
-    location / {
-        try_files $uri /index.html;
-    }
-}
-```
 
 ## 项目结构
 
