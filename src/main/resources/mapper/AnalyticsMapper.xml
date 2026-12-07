@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace: XML 对应哪个 Mapper 接口-->
+<mapper namespace="com.example.aispringboot.mapper.AnalyticsMapper">
+
+    <!-- 同一个用户写多篇日记，只计为一个活跃用户 --> <!-- id: 方法名，resultType: 返回类型 -->
+    <select id="selectActiveDiaryUserIds" resultType="java.lang.Long">
+        SELECT DISTINCT user_id
+        FROM emotion_diary
+        WHERE created_at &gt;= #{start}
+        <if test="end != null">
+            AND created_at &lt; #{end}
+        </if>
+    </select>
+
+    <!-- 创建会话或在会话中发过消息，均计入该时间段的活跃用户 -->
+    <select id="selectActiveConsultationUserIds" resultType="java.lang.Long">
+        SELECT DISTINCT s.user_id
+        FROM consultation_session s
+        LEFT JOIN consultation_message m ON m.session_id = s.id
+        WHERE (s.started_at &gt;= #{start}
+            <if test="end != null">AND s.started_at &lt; #{end}</if>)
+           OR (m.created_at &gt;= #{start}
+            <if test="end != null">AND m.created_at &lt; #{end}</if>)
+    </select>
+
+    <!-- 日期为空表示全部日记；没有记录时AVG返回null -->
+    <select id="selectAverageMood" resultType="java.lang.Double">
+        SELECT AVG(mood_score)
+        FROM emotion_diary
+        <where>
+            <if test="date != null">diary_date = #{date}</if>
+        </where>
+    </select>
+
+    <resultMap id="sessionDuration" type="com.example.aispringboot.DTO.response.SessionDurationDTO">
+        <id column="session_id" property="sessionId"/>
+        <result column="started_at" property="startedAt"/>
+        <result column="last_message_time" property="lastMessageTime"/>
+    </resultMap>
+
+    <!-- 保留没有消息的会话，由Service按0分钟计算 -->
+    <select id="selectSessionDurations" resultMap="sessionDuration">
+        SELECT s.id AS session_id, s.started_at, MAX(m.created_at) AS last_message_time
+        FROM consultation_session s
+        LEFT JOIN consultation_message m ON m.session_id = s.id
+        GROUP BY s.id, s.started_at
+    </select>
+</mapper>

@@ -1,0 +1,52 @@
+# ============================================
+# 心理健康助手 - 配置示例
+# 复制此文件为 application-local.yml 并填入你的配置
+# application-local.yml 不会被提交到 Git
+# ============================================
+
+spring:
+  sql:
+    init:
+      mode: ${DB_INIT_MODE:always}
+      schema-locations:
+        - classpath:db/schema.sql
+        - classpath:db/schema-mysql.sql
+      encoding: UTF-8
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  mvc:
+    async:
+      request-timeout: 180000
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/mental_health_assistant?useSSL=false&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:你的数据库密码}
+  ai:
+    openai:
+      chat:
+        timeout: 120s
+        max-retries: 0
+        options:
+          tool-calling:
+            enabled: true
+        model: ${AI_MODEL:deepseek-ai/DeepSeek-V4-Pro}
+      embedding:
+        model: ${AI_EMBEDDING_MODEL:BAAI/bge-m3}
+      api-key: ${AI_API_KEY:你的API Key}
+      base-url: ${AI_BASE_URL:https://api.siliconflow.cn/v1}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+jwt:
+  secret: ${JWT_SECRET:请替换为随机字符串}
+  expiration: 86400000
+  refresh-expiration: 604800000
+  header: Authorization
+  token-prefix: "Bearer "
+
+app:
+  storage:
+    upload-dir: ${UPLOAD_DIR:./uploads}

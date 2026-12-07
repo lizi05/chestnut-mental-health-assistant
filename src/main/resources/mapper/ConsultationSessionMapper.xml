@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.aispringboot.mapper.ConsultationSessionMapper">
+
+    <resultMap id="sessionSummary" type="com.example.aispringboot.DTO.response.SessionSummaryResponseDTO">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="session_title" property="sessionTitle"/>
+        <result column="started_at" property="startedAt"/>
+        <result column="last_emotion_analysis" property="lastEmotionAnalysis"/>
+        <result column="last_emotion_updated_at" property="lastEmotionUpdatedAt"/>
+        <result column="user_nickname" property="userNickname"/>
+        <result column="username" property="username"/>
+        <result column="message_count" property="messageCount"/>
+        <result column="last_message_content" property="lastMessageContent"/>
+        <result column="last_message_time" property="lastMessageTime"/>
+    </resultMap>
+
+    <!-- 一次查询取得摘要，不逐个会话查询消息 -->
+    <select id="selectSummaryPage" resultMap="sessionSummary">
+        SELECT s.*,
+               COALESCE(u.nickname, u.username) AS user_nickname,
+               u.username,
+               (SELECT COUNT(*) FROM consultation_message m
+                WHERE m.session_id = s.id) AS message_count,
+               (SELECT m.content FROM consultation_message m
+                WHERE m.session_id = s.id ORDER BY m.id DESC LIMIT 1) AS last_message_content,
+               (SELECT MAX(m.created_at) FROM consultation_message m
+                WHERE m.session_id = s.id) AS last_message_time
+        FROM consultation_session s
+        LEFT JOIN user u ON s.user_id = u.id
+        <where>
+            <if test="userId != null">
+                s.user_id = #{userId}
+            </if>
+        </where>
+        ORDER BY s.id DESC
+    </select>
+</mapper>

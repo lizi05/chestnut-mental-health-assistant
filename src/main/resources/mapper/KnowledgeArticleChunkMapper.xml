@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.aispringboot.mapper.KnowledgeArticleChunkMapper">
+
+    <select id="selectPublishedCandidates"
+            resultType="com.example.aispringboot.DTO.response.KnowledgeChunkCandidate">
+        SELECT c.article_id AS articleId,
+               a.title AS articleTitle,
+               c.content AS content,
+               c.embedding AS embedding
+        FROM knowledge_article_chunk c
+        INNER JOIN knowledge_article a ON a.id = c.article_id
+        WHERE a.status = 1
+          AND c.embedding_model = #{modelName}
+    </select>
+
+    <insert id="insertBatch">
+        INSERT INTO knowledge_article_chunk (article_id, chunk_index, content, embedding, embedding_model)
+        VALUES
+        <foreach collection="chunks" item="chunk" separator=",">
+            (#{chunk.articleId}, #{chunk.chunkIndex}, #{chunk.content}, #{chunk.embedding}, #{chunk.embeddingModel})
+        </foreach>
+    </insert>
+</mapper>

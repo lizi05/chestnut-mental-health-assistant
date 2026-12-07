@@ -1,0 +1,46 @@
+spring:
+  sql:
+    init:
+      mode: ${DB_INIT_MODE:always}
+      schema-locations:
+        - classpath:db/schema.sql
+        - classpath:db/schema-mysql.sql
+      encoding: UTF-8
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  mvc:
+    async:
+      request-timeout: 180000
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/mental_health_assistant?useSSL=false&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:your_password}
+  ai:
+    openai:
+      chat:
+        timeout: 120s
+        max-retries: 0
+        options:
+          tool-calling:
+            enabled: true
+        model: ${AI_MODEL:deepseek-ai/DeepSeek-V4-Pro}
+      embedding:
+        model: ${AI_EMBEDDING_MODEL:BAAI/bge-m3}
+      api-key: ${AI_API_KEY:your_api_key}
+      # Spring AI 2.0 SDK appends /chat/completions to this URL.
+      base-url: ${AI_BASE_URL:https://api.siliconflow.cn/v1}
+
+
+server:
+  port: ${SERVER_PORT:8080}
+jwt:
+  secret: ${JWT_SECRET:your_jwt_secret_replace_me}
+  expiration: 86400000  # 24小时（毫秒）
+  refresh-expiration: 604800000  # 7天（毫秒）
+  header: Authorization  # token头部名称
+  token-prefix: "Bearer "  # token前缀
+app:
+  storage:
+    upload-dir: ${UPLOAD_DIR:./uploads}
